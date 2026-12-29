@@ -1,0 +1,6 @@
+[
+  { "name": "1-sweep-it-home.jpg", "query": "?shot=cover&seed=1" },
+  { "name": "2-call-the-curl.jpg", "query": "?shot=aim&seed=1" },
+  { "name": "3-title.jpg", "query": "?seed=1" },
+  { "name": "4-end-score.jpg", "query": "?shot=score&seed=1" }
+]
