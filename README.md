@@ -35,9 +35,13 @@ every pixel is canvas code and every sound is synthesised.
    of the target and let the turn bring it in.
 3. **Charge the weight**: hold mouse or SPACE, release to deliver. The meter
    marks guard, draw and takeout weight for the ice you're on.
-4. **Sweep!** Wiggle the mouse side to side, or hold S. Brushing melts a
-   glowing trail into the ice: the stone runs farther and holds its line
-   instead of curling away. Stop sweeping and the curl takes it again.
+4. **Sweep!** Wiggle the mouse side to side, or hold S. The broadcast
+   camera pushes in and rides with the stone while the brushes work:
+   meltwater glows violet-to-cyan under the heads, a comet trail streams
+   behind the granite, and the on-ice banner calls your effort, the metres
+   the brush has bought, and the distance left to the tee. Brushing carries
+   the stone farther and holds its line instead of curling away; stop
+   sweeping and the curl takes it again.
 
 ## The opposing skip
 

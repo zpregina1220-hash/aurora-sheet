@@ -47,6 +47,8 @@ const state = {
   aim: { angle: 0, power: 38, spin: 1, preview: null },
   chargeDir: 1,
   sweep: 0,
+  sweepGain: 0,
+  trail: [],
   brushMarks: [],
   particles: [],
   commentary: 'Welcome to Aurora Sheet. Four ends, six stones each, one very smug skip.',
@@ -201,6 +203,8 @@ function deliver(team, angle, power, spin, kind) {
   state.thrownCount[team]++;
   state.lastPower = power;
   state.sweep = 0;
+  state.sweepGain = 0;
+  state.trail = [];
   state.mode = team === 'you' ? 'sliding' : 'aiSliding';
   audio.initAudio();
   audio.releaseStone();
@@ -336,6 +340,12 @@ function update(dt) {
       spray(e.x, e.y, '#ffffff', 10 + e.strength * 14);
     }
     const thrown = state.stones.find((s) => s.id === state.thrownId);
+    if (thrown && thrown.live && thrown.moving) {
+      state.trail.push({ x: thrown.x, y: thrown.y });
+      if (state.trail.length > 46) state.trail.shift();
+      // Metres the brush has bought: friction saved, integrated honestly.
+      state.sweepGain += state.sweep * dt * 1.8 * 0.55;
+    }
     if (thrown && thrown.live && thrown.moving && state.sweep > 0.22) {
       state.brushTimer -= dt;
       if (state.brushTimer <= 0) {
@@ -359,17 +369,16 @@ function update(dt) {
   for (const m of state.brushMarks) m.life -= dt / 7;
   state.brushMarks = state.brushMarks.filter((m) => m.life > 0);
   for (const p of state.particles) {
-    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 130 * dt; p.life -= dt * 1.5;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 5.5 * dt; p.life -= dt * 1.5;
   }
   state.particles = state.particles.filter((p) => p.life > 0);
 }
 
 function spray(wx, wy, colour, count) {
-  const [px, py] = toScreen(wx, wy);
   for (let i = 0; i < count; i++) {
     state.particles.push({
-      x: px, y: py,
-      vx: (rng() - 0.5) * 130, vy: -rng() * 95,
+      x: wx, y: wy,
+      vx: (rng() - 0.5) * 5.5, vy: (rng() - 0.2) * 4,
       r: 1 + rng() * 2.2, life: 0.55 + rng() * 0.5, colour,
     });
   }
@@ -494,12 +503,22 @@ function setupShotScene(name) {
   placeStone('you', SHEET.teeX + 1.05, 0.95, 1.7);
   state.thrownCount = { you: 4, cpu: 4 };
   if (name === 'cover' || name === 'sweep') {
-    const thrown = placeStone('you', SHEET.teeX - 6.4, -0.28, 0.9);
+    const thrown = placeStone('you', SHEET.teeX - 4.6, -0.28, 0.9);
     thrown.moving = true;
     thrown.vx = 1.6;
     state.thrownId = thrown.id;
     state.mode = 'sliding';
     state.sweep = 0.92;
+    state.sweepGain = 1.8;
+    state.trail = [];
+    for (let i = 0; i < 40; i++) {
+      state.trail.push({ x: thrown.x - (40 - i) * 0.34, y: thrown.y + Math.sin(i / 4.5) * 0.22 - (40 - i) * 0.008 });
+    }
+    state.particles = [];
+    for (let i = 0; i < 26; i++) {
+      state.particles.push({ x: thrown.x + 0.6 + (i % 6) * 0.22, y: thrown.y + ((i * 7) % 9 - 4) * 0.16,
+        vx: 0, vy: 0, r: 1.4 + (i % 3), life: 0.95, colour: 'rgba(255,255,255,0.95)' });
+    }
     state.thrownCount.you = 5;
     for (let i = 0; i < 34; i++) {
       state.brushMarks.push({
